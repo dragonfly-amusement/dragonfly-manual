@@ -1,1 +1,482 @@
-<h1>Dragonfly Manual</h1>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dragonfly Manual</title>
+<style>
+:root {
+  --bg: #12161c; --bar: #161b22; --card: #19202a; --line: #262e38; --line2: #323c48;
+  --text: #e8edf2; --body: #c9d2db; --muted: #9aa7b4;
+  --accent: #3dd6c4; --accent-ink: #0b1014; --accent-soft: #1d2a2e;
+  --warn-bg: #2a2413; --warn-line: #5c4a14; --warn: #f2c94c; --warn-text: #f3e6bd;
+  --bar-h: 61px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--bg); color: var(--text);
+  font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+a { color: var(--accent); }
+button, input { font: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* ---------- Top bar ---------- */
+.bar { position: sticky; top: 0; z-index: 20; display: flex; flex-wrap: wrap; align-items: center;
+  gap: 12px 20px; padding: 10px 24px; background: var(--bar); border-bottom: 1px solid var(--line); }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; min-width: 232px; }
+.brand svg { color: var(--accent); }
+.brand small { font-weight: 400; font-size: 12px; color: var(--muted); }
+.menu-btn { display: none; width: 44px; height: 44px; margin-left: -10px; border: 0; background: none; color: var(--text); }
+.search { flex: 1 1 240px; max-width: 440px; display: flex; align-items: center; gap: 10px; height: 40px;
+  padding: 0 14px; border: 1px solid var(--line2); border-radius: 8px; background: var(--bg); color: var(--muted); }
+.search input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; color: var(--text); font-size: 14px; }
+.spacer { flex: 1; }
+.device { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--muted); }
+.seg { display: flex; padding: 3px; border-radius: 8px; background: #0d1116; border: 1px solid var(--line2); }
+.seg button { height: 34px; padding: 0 16px; border: 0; border-radius: 6px; background: none;
+  color: #b8c2cc; font-size: 13px; font-weight: 500; }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
+.export { display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: 8px;
+  border: 1px solid var(--accent); background: none; color: var(--accent); font-size: 14px; font-weight: 600; }
+
+/* ---------- Layout ---------- */
+.layout { display: flex; align-items: flex-start; }
+.nav { position: sticky; top: var(--bar-h); flex: none; width: 280px; height: calc(100vh - var(--bar-h));
+  overflow-y: auto; padding: 24px 16px; border-right: 1px solid var(--line); font-size: 14px; }
+.nav h2 { margin: 20px 0 4px; padding: 8px 12px; font-size: 11px; font-weight: 600; letter-spacing: .08em;
+  text-transform: uppercase; color: var(--muted); }
+.nav h2:first-child { margin-top: 0; }
+.nav a { display: block; padding: 9px 12px; border-radius: 6px; color: #b8c2cc; text-decoration: none; }
+.nav a:hover { color: #fff; }
+.nav a.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+main { flex: 1; min-width: 0; padding: 36px 48px 96px; }
+.content { max-width: 760px; }
+.backdrop { display: none; }
+
+/* ---------- Content ---------- */
+.cover { display: none; }
+.chapter { padding-bottom: 40px; margin-bottom: 40px; border-bottom: 1px solid var(--line);
+  scroll-margin-top: calc(var(--bar-h) + 24px); }
+.chapter:last-of-type { border-bottom: 0; }
+.crumb { font-size: 13px; color: var(--muted); }
+h1 { margin: 6px 0 14px; font-size: 38px; line-height: 1.15; }
+h3 { margin: 32px 0 10px; font-size: 21px; }
+p, li { color: var(--body); }
+.lead { font-size: 17px; }
+.note, .warn { display: flex; gap: 14px; margin: 20px 0; padding: 16px 18px; border-radius: 10px;
+  font-size: 14.5px; line-height: 1.5; }
+.note { background: var(--card); border: 1px solid var(--line); color: var(--body); }
+.warn { background: var(--warn-bg); border: 1px solid var(--warn-line); color: var(--warn-text); }
+.warn strong { color: var(--warn); }
+.warn svg { flex: none; color: var(--warn); margin-top: 1px; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin: 16px 0; }
+.card { padding: 20px; border-radius: 10px; background: var(--card); border: 1px solid var(--line); }
+.card h4 { margin: 0 0 6px; font-size: 16px; }
+.card p { margin: 0; font-size: 14.5px; line-height: 1.5; color: #b8c2cc; }
+ol.steps { list-style: none; margin: 16px 0; padding: 0; counter-reset: step; }
+ol.steps li { position: relative; padding: 3px 0 3px 42px; margin-bottom: 12px; counter-increment: step; }
+ol.steps li::before { content: counter(step); position: absolute; left: 0; top: 2px; width: 28px; height: 28px;
+  border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-size: 13px; font-weight: 600;
+  display: flex; align-items: center; justify-content: center; }
+.table-wrap { overflow-x: auto; margin: 16px 0; }
+table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); color: var(--body); }
+th { color: var(--muted); font-size: 12px; letter-spacing: .06em; text-transform: uppercase; }
+kbd { padding: 2px 7px; border: 1px solid var(--line2); border-bottom-width: 2px; border-radius: 5px;
+  background: var(--card); font: 13px ui-monospace, Menlo, Consolas, monospace; color: var(--text); white-space: nowrap; }
+.todo { padding: 1px 6px; border-radius: 4px; background: #3a2a4a; color: #e3c8ff; font-size: .92em; }
+.empty { display: none; padding: 40px 0; color: var(--muted); }
+footer { font-size: 13px; color: var(--muted); }
+
+/* ---------- Pi 5 / PC switch: show only the reader's device ---------- */
+body[data-device="pi"] [data-only="pc"],
+body[data-device="pc"] [data-only="pi"] { display: none; }
+
+/* ---------- Phone and small tablet ---------- */
+@media (max-width: 900px) {
+  :root { --bar-h: 113px; }
+  .bar { padding: 6px 16px 10px; gap: 8px 12px; }
+  .menu-btn { display: flex; align-items: center; justify-content: center; }
+  .brand { flex: 1 1 calc(100% - 125px); min-width: 0; font-size: 17px; white-space: nowrap; overflow: hidden; }
+  .brand svg, .spacer, .export span, .device > span { display: none; }
+  .export { order: 2; width: 44px; height: 44px; padding: 0; justify-content: center; border: 0; }
+  .search { order: 3; flex: 1 1 0; min-width: 0; max-width: none; height: 44px; }
+  .device { order: 4; }
+  .seg button { height: 38px; }
+  .nav { position: fixed; top: 0; left: 0; z-index: 40; height: 100%; width: min(300px, 84vw);
+    background: var(--bar); transform: translateX(-100%); transition: transform .2s ease; }
+  .nav a { padding: 12px; }
+  body.nav-open .nav { transform: none; }
+  body.nav-open .backdrop { display: block; position: fixed; inset: 0; z-index: 30; background: rgba(0,0,0,.6); }
+  main { padding: 24px 20px 72px; }
+  h1 { font-size: 30px; }
+  .lead { font-size: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .nav { transition: none; }
+}
+
+/* ---------- Print / Export PDF ---------- */
+@media print {
+  @page { margin: 18mm 16mm; }
+  :root { --bg: #fff; --card: #f5f6f7; --line: #cfd4da; --line2: #cfd4da; --text: #111; --body: #222; --muted: #555;
+    --accent: #0b6b61; --accent-soft: #e2f3f1; --warn-bg: #fff6d8; --warn-line: #d9b83a; --warn: #6b5200; --warn-text: #3d3000; }
+  body { font-size: 11.5pt; }
+  .bar, .nav, .backdrop, .empty { display: none !important; }
+  main { padding: 0; }
+  .content { max-width: none; }
+  .cover { display: block; padding-top: 70mm; break-after: page; }
+  .cover h1 { font-size: 40pt; }
+  .chapter { display: block !important; border: 0; margin: 0; padding: 0; break-before: page; }
+  .cover + .chapter { break-before: auto; }
+  h3, .card, .note, .warn, ol.steps li, tr { break-inside: avoid; }
+  h3 { break-after: avoid; }
+  .card p { color: #333; }
+  kbd { background: #fff; color: #111; }
+  .todo { background: #eee; color: #111; }
+  a { color: inherit; }
+  a[href^="http"]::after { content: " (" attr(href) ")"; font-size: 9.5pt; color: #555; }
+  /* In print both device variants are shown, each labelled. */
+  [data-only] { display: block !important; margin: 8pt 0; padding-left: 10pt; border-left: 2pt solid #999; }
+  [data-only="pi"]::before { content: "Raspberry Pi 5"; }
+  [data-only="pc"]::before { content: "PC"; }
+  [data-only]::before { display: block; font-size: 9pt; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #555; }
+}
+</style>
+</head>
+
+<!-- Set the Dragonfly version this manual describes here; it is filled in everywhere automatically. -->
+<body data-version="v0.1 draft" data-device="pi">
+
+<header class="bar">
+  <button class="menu-btn" id="menuBtn" aria-label="Open chapters" aria-expanded="false" aria-controls="nav">
+    <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+  </button>
+  <div class="brand">
+    <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 4v16"/><path d="M12 9C8 5 4 5 3 7s3 4 9 3"/><path d="M12 9c4-4 8-4 9-2s-3 4-9 3"/><path d="M12 13c-3-1-6 0-6 2s3 1 6-1"/><path d="M12 13c3-1 6 0 6 2s-3 1-6-1"/></svg>
+    <span>Dragonfly Manual <small class="ver"></small></span>
+  </div>
+  <label class="search">
+    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+    <input id="search" type="search" placeholder="Search the manual" aria-label="Search the manual" autocomplete="off">
+  </label>
+  <div class="spacer"></div>
+  <div class="device">
+    <span>My device</span>
+    <div class="seg" role="group" aria-label="My device">
+      <button type="button" data-set-device="pi" aria-pressed="true">Pi 5</button>
+      <button type="button" data-set-device="pc" aria-pressed="false">PC</button>
+    </div>
+  </div>
+  <button class="export" id="exportBtn" type="button" aria-label="Export PDF">
+    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/></svg>
+    <span>Export PDF</span>
+  </button>
+</header>
+
+<div class="layout">
+  <nav class="nav" id="nav" aria-label="Chapters"></nav>
+  <div class="backdrop" id="backdrop"></div>
+
+  <main>
+    <div class="content">
+
+      <div class="cover">
+        <h1>Dragonfly Manual</h1>
+        <p class="lead">For Dragonfly <span class="ver"></span></p>
+      </div>
+
+      <!--
+        HOW TO EDIT
+        - Every chapter is one <section class="chapter"> with a unique id, a data-part (the sidebar group)
+          and a data-title (the sidebar label). Add, remove or reorder sections; the sidebar builds itself.
+        - Wrap text that only applies to one device in <div data-only="pi"> or <div data-only="pc">.
+        - Purple [bracketed] text marks things still to fill in. Search this file for class="todo".
+      -->
+
+      <!-- ================= PLAYER GUIDE ================= -->
+
+      <section class="chapter" id="first-start" data-part="Player guide" data-title="First start">
+        <div class="crumb">Player guide</div>
+        <h1>First start</h1>
+        <p class="lead">Switch Dragonfly on and it boots straight into the game menu. There is no desktop and nothing to log in to.</p>
+        <ol class="steps">
+          <li>Connect the screen, the power supply and at least one controller.</li>
+          <li><span class="todo">[How to switch on: button, switch or just plugging in]</span></li>
+          <li>Wait for the game menu to appear. <span class="todo">[Roughly how long this takes]</span></li>
+        </ol>
+        <div data-only="pi"><p><span class="todo">[Pi 5 specifics: which ports to use, what the lights mean]</span></p></div>
+        <div data-only="pc"><p><span class="todo">[PC specifics: which ports to use, power button]</span></p></div>
+        <div class="note"><div>The main menu has <strong>Restart</strong> instead of Quit. Dragonfly is meant to stay in the game menu; restart it if something behaves oddly.</div></div>
+        <h3>Switching off</h3>
+        <p><span class="todo">[How to shut down safely]</span></p>
+      </section>
+
+      <section class="chapter" id="controls" data-part="Player guide" data-title="Controls">
+        <div class="crumb">Player guide</div>
+        <h1>Controls</h1>
+        <p class="lead">The same few buttons work everywhere in the menu, and a small set of shortcuts works inside every game.</p>
+        <h3>In the menu</h3>
+        <div class="table-wrap"><table>
+          <tr><th>Action</th><th>Button</th></tr>
+          <tr><td>Move</td><td><span class="todo">[D-pad / left stick]</span></td></tr>
+          <tr><td>Select</td><td><span class="todo">[Button]</span></td></tr>
+          <tr><td>Back</td><td><span class="todo">[Button]</span></td></tr>
+          <tr><td>Open the main menu</td><td><span class="todo">[Button]</span></td></tr>
+        </table></div>
+        <h3>Inside a game</h3>
+        <div class="table-wrap"><table>
+          <tr><th>Action</th><th>Shortcut</th></tr>
+          <tr><td>Exit the game</td><td><span class="todo">[Hotkey + button]</span></td></tr>
+          <tr><td>Save state</td><td><span class="todo">[Hotkey + button]</span></td></tr>
+          <tr><td>Load state</td><td><span class="todo">[Hotkey + button]</span></td></tr>
+          <tr><td>Open the in-game menu</td><td><span class="todo">[Hotkey + button]</span></td></tr>
+        </table></div>
+        <h3>On-screen keyboard</h3>
+        <p><span class="todo">[When it appears and how to type with a controller]</span></p>
+      </section>
+
+      <section class="chapter" id="games" data-part="Player guide" data-title="Finding and playing games">
+        <div class="crumb">Player guide</div>
+        <h1>Finding and playing games</h1>
+        <p class="lead">Games are grouped by system. Pick a system, pick a game, and it starts.</p>
+        <h3>Browsing</h3>
+        <p><span class="todo">[Systems view, game list, search, favourites]</span></p>
+        <h3>Saving your progress</h3>
+        <p>Most games can be saved in two ways: the game's own save feature, and a save state that freezes the game exactly where you are. <span class="todo">[Where states are kept, how many slots]</span></p>
+        <h3>Systems that work a little differently</h3>
+        <p><span class="todo">[GameCube/Wii settings screen with the controller as a mouse, DOS games, anything else with its own quirks]</span></p>
+      </section>
+
+      <section class="chapter" id="lightguns" data-part="Player guide" data-title="Lightguns">
+        <div class="crumb">Player guide</div>
+        <h1>Lightguns</h1>
+        <p class="lead">Dragonfly supports Sinden lightguns for one or two players.</p>
+        <ol class="steps">
+          <li>Plug in the lightgun. <span class="todo">[Which port, and which gun is player 1 and 2]</span></li>
+          <li><span class="todo">[How to start the lightgun and the white border]</span></li>
+          <li><span class="todo">[Calibration steps]</span></li>
+        </ol>
+        <h3>Tips for good aim</h3>
+        <p><span class="todo">[Distance from the screen, room lighting, screen brightness]</span></p>
+      </section>
+
+      <!-- ================= OWNER GUIDE ================= -->
+
+      <section class="chapter" id="network" data-part="Owner guide" data-title="Network">
+        <div class="crumb">Owner guide</div>
+        <h1>Network</h1>
+        <p class="lead">Dragonfly needs a network connection for updates, online snapshots and copying games from another computer. Playing works without one.</p>
+        <h3>Wired</h3>
+        <p>Plug in a network cable. <span class="todo">[Whether anything else is needed]</span></p>
+        <h3>Wi-Fi</h3>
+        <ol class="steps">
+          <li>Open <span class="todo">[TOOLS MENU]</span> and choose <span class="todo">[NETWORK ENTRY]</span>.</li>
+          <li><span class="todo">[Choosing a network and entering the password]</span></li>
+        </ol>
+      </section>
+
+      <section class="chapter" id="adding-games" data-part="Owner guide" data-title="Adding games">
+        <div class="crumb">Owner guide</div>
+        <h1>Adding games</h1>
+        <p class="lead">Dragonfly can share its game folders on your home network, so you can copy files from another computer.</p>
+        <ol class="steps">
+          <li>Open <span class="todo">[TOOLS MENU]</span> and switch on file sharing. <span class="todo">[Exact entry name]</span></li>
+          <li>On your computer, open the Dragonfly share. <span class="todo">[Address, user name and password]</span></li>
+          <li>Copy each game into the folder for its system. <span class="todo">[Folder layout]</span></li>
+          <li>Restart Dragonfly so the new games show up.</li>
+        </ol>
+        <h3>Box art and descriptions</h3>
+        <p><span class="todo">[How scraping works]</span></p>
+      </section>
+
+      <section class="chapter" id="updates" data-part="Owner guide" data-title="Updates">
+        <div class="crumb">Owner guide</div>
+        <h1>Updates</h1>
+        <p class="lead">Updates bring new features and fixes. They are downloaded over the network and installed from the tools menu.</p>
+        <ol class="steps">
+          <li>Make sure Dragonfly is connected to the network.</li>
+          <li>Open <span class="todo">[TOOLS MENU]</span> and choose <span class="todo">[UPDATE ENTRY]</span>.</li>
+          <li>Wait for the progress bar to finish. Do not switch off during an update.</li>
+        </ol>
+        <h3>Beta updates</h3>
+        <p>You can choose to receive updates early, before they go to everyone. Beta updates are less tested. <span class="todo">[How to opt in and out]</span></p>
+      </section>
+
+      <section class="chapter" id="snapshots" data-part="Owner guide" data-title="Snapshots">
+        <div class="crumb">Owner guide</div>
+        <h1>Snapshots</h1>
+        <p class="lead">A snapshot is a backup of your Dragonfly settings and saves. Make one before a reset, or to move your setup to another device.</p>
+        <div class="warn">
+          <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l10 18H2z"/><path d="M12 10v5"/><path d="M12 18v.5"/></svg>
+          <div><strong>Write down your recovery code.</strong> It is shown once when you upload and is not kept on the device. Without it an online snapshot cannot be restored.</div>
+        </div>
+        <h3>Two ways to save</h3>
+        <div class="cards">
+          <div class="card"><h4>USB export</h4><p>A full snapshot on a USB stick, including save states. Stays yours until you delete it.</p></div>
+          <div class="card"><h4>Online upload</h4><p>No stick needed. Save states are not included, and the snapshot is removed after about one week.</p></div>
+        </div>
+        <h3>Make an online snapshot</h3>
+        <ol class="steps">
+          <li>Open <span class="todo">[TOOLS MENU]</span> and choose <span class="todo">[SNAPSHOT ENTRY]</span>.</li>
+          <li>Choose online upload and wait for the progress bar to finish.</li>
+          <li>Write down the recovery code on screen. You will be asked for it when you restore.</li>
+        </ol>
+        <h3>Export to USB</h3>
+        <p><span class="todo">[Steps, and how the stick should be formatted]</span></p>
+        <h3>Restore a snapshot</h3>
+        <p><span class="todo">[Steps for restoring from USB and from online with the recovery code]</span></p>
+      </section>
+
+      <section class="chapter" id="reset" data-part="Owner guide" data-title="Reset and factory reset">
+        <div class="crumb">Owner guide</div>
+        <h1>Reset and factory reset</h1>
+        <p class="lead">A reset puts one part of Dragonfly back to how it was delivered. A factory reset does that for everything.</p>
+        <div class="warn">
+          <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l10 18H2z"/><path d="M12 10v5"/><path d="M12 18v.5"/></svg>
+          <div><strong>Make a snapshot first.</strong> A reset cannot be undone. See <a href="#snapshots">Snapshots</a>.</div>
+        </div>
+        <h3>What each option resets</h3>
+        <div class="table-wrap"><table>
+          <tr><th>Option</th><th>What it puts back</th></tr>
+          <tr><td><span class="todo">[Option]</span></td><td><span class="todo">[What is lost]</span></td></tr>
+          <tr><td>Factory reset</td><td><span class="todo">[What is lost, and what is kept]</span></td></tr>
+        </table></div>
+      </section>
+
+      <!-- ================= WHEN THINGS GO WRONG ================= -->
+
+      <section class="chapter" id="diagnostics" data-part="When things go wrong" data-title="Diagnostics">
+        <div class="crumb">When things go wrong</div>
+        <h1>Diagnostics</h1>
+        <p class="lead">The diagnostics tool checks Dragonfly and tells you what it finds. Run it first when something is not working.</p>
+        <ol class="steps">
+          <li>Open <span class="todo">[TOOLS MENU]</span> and choose <span class="todo">[DIAGNOSTICS ENTRY]</span>.</li>
+          <li><span class="todo">[How to read the result]</span></li>
+        </ol>
+      </section>
+
+      <section class="chapter" id="support" data-part="When things go wrong" data-title="Support bundle">
+        <div class="crumb">When things go wrong</div>
+        <h1>Support bundle</h1>
+        <p class="lead">A support bundle sends information about your device to Dragonfly support, so the problem can be looked at without you having to describe everything.</p>
+        <ol class="steps">
+          <li>Make sure Dragonfly is connected to the network.</li>
+          <li>Open <span class="todo">[TOOLS MENU]</span> and choose <span class="todo">[SUPPORT ENTRY]</span>.</li>
+          <li><span class="todo">[What to pass on to support afterwards]</span></li>
+        </ol>
+        <h3>What is in a support bundle</h3>
+        <p><span class="todo">[What is included, and what is never included]</span></p>
+      </section>
+
+      <section class="chapter" id="problems" data-part="When things go wrong" data-title="Common problems">
+        <div class="crumb">When things go wrong</div>
+        <h1>Common problems</h1>
+        <div class="table-wrap"><table>
+          <tr><th>Problem</th><th>Try this</th></tr>
+          <tr><td>No sound</td><td><span class="todo">[Fix]</span></td></tr>
+          <tr><td>Controller is not recognised</td><td><span class="todo">[Fix]</span></td></tr>
+          <tr><td>Update fails</td><td>Check the network connection, then try again. <span class="todo">[Next step if it keeps failing]</span></td></tr>
+          <tr><td>Lightgun aim is off</td><td>Calibrate again. See <a href="#lightguns">Lightguns</a>.</td></tr>
+          <tr><td>New games do not show up</td><td>Restart Dragonfly. See <a href="#adding-games">Adding games</a>.</td></tr>
+        </table></div>
+        <h3>Still stuck?</h3>
+        <p>Send a <a href="#support">support bundle</a> and contact <span class="todo">[SUPPORT CONTACT]</span>.</p>
+      </section>
+
+      <p class="empty" id="empty">Nothing in the manual matches that search.</p>
+      <footer>Dragonfly Manual, <span class="ver"></span></footer>
+    </div>
+  </main>
+</div>
+
+<script>
+(function () {
+  var body = document.body;
+  var chapters = [].slice.call(document.querySelectorAll('.chapter'));
+  var nav = document.getElementById('nav');
+
+  // Keep the sidebar and anchor offsets in step with the real height of the top bar
+  var bar = document.querySelector('.bar');
+  function fitBar() { document.documentElement.style.setProperty('--bar-h', bar.offsetHeight + 'px'); }
+  fitBar(); window.addEventListener('resize', fitBar);
+
+  // Version stamp
+  [].forEach.call(document.querySelectorAll('.ver'), function (el) { el.textContent = body.dataset.version || ''; });
+
+  // Sidebar, built from the chapters
+  var links = {}, lastPart = null;
+  chapters.forEach(function (ch) {
+    if (ch.dataset.part !== lastPart) {
+      lastPart = ch.dataset.part;
+      var h = document.createElement('h2'); h.textContent = lastPart; nav.appendChild(h);
+    }
+    var a = document.createElement('a');
+    a.href = '#' + ch.id; a.textContent = ch.dataset.title;
+    nav.appendChild(a); links[ch.id] = a;
+  });
+
+  // Highlight the chapter being read
+  function setActive(id) {
+    Object.keys(links).forEach(function (k) {
+      var on = k === id;
+      links[k].classList.toggle('active', on);
+      if (on) links[k].setAttribute('aria-current', 'true'); else links[k].removeAttribute('aria-current');
+    });
+  }
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { if (e.isIntersecting) setActive(e.target.id); });
+    }, { rootMargin: '-25% 0px -70% 0px' });
+    chapters.forEach(function (ch) { io.observe(ch); });
+  }
+  setActive((location.hash || '').slice(1) in links ? location.hash.slice(1) : chapters[0].id);
+
+  // Pi 5 / PC switch, remembered per browser
+  function setDevice(d) {
+    body.dataset.device = d;
+    [].forEach.call(document.querySelectorAll('[data-set-device]'), function (b) {
+      b.setAttribute('aria-pressed', String(b.dataset.setDevice === d));
+    });
+    try { localStorage.setItem('dragonfly-device', d); } catch (e) {}
+  }
+  var saved = null;
+  try { saved = localStorage.getItem('dragonfly-device'); } catch (e) {}
+  if (saved === 'pi' || saved === 'pc') setDevice(saved);
+  [].forEach.call(document.querySelectorAll('[data-set-device]'), function (b) {
+    b.addEventListener('click', function () { setDevice(b.dataset.setDevice); });
+  });
+
+  // Search: hide chapters that do not contain the words typed
+  var empty = document.getElementById('empty');
+  document.getElementById('search').addEventListener('input', function () {
+    var words = this.value.toLowerCase().split(/\s+/).filter(Boolean), shown = 0;
+    chapters.forEach(function (ch) {
+      var text = ch.textContent.toLowerCase();
+      var hit = words.every(function (w) { return text.indexOf(w) !== -1; });
+      ch.style.display = hit ? '' : 'none';
+      links[ch.id].style.display = hit ? '' : 'none';
+      if (hit) shown++;
+    });
+    empty.style.display = shown ? 'none' : 'block';
+  });
+
+  // Phone menu
+  var menuBtn = document.getElementById('menuBtn');
+  function setMenu(open) {
+    body.classList.toggle('nav-open', open);
+    menuBtn.setAttribute('aria-expanded', String(open));
+  }
+  menuBtn.addEventListener('click', function () { setMenu(!body.classList.contains('nav-open')); });
+  document.getElementById('backdrop').addEventListener('click', function () { setMenu(false); });
+  nav.addEventListener('click', function (e) { if (e.target.tagName === 'A') setMenu(false); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setMenu(false); });
+
+  // Export PDF: the browser's print dialog, using the print styles above
+  document.getElementById('exportBtn').addEventListener('click', function () { window.print(); });
+})();
+</script>
+</body>
+</html>
